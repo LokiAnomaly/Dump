@@ -1,0 +1,153 @@
+.SNRSetTable {
+margin-left:1.25rem;
+margin-bottom:.625rem;
+white-space:nowrap;
+background-color:transparent;
+border:none
+}
+table.SNRSetTable td {
+padding-left:0
+}
+table.SNRSetTable td.radio {
+width:1.5625rem
+}
+table.SNRSetTable tr.legend td.radio,table.SNRSetTable tr.legend td.radio div {
+width:1.5625rem;
+overflow:visible
+}
+td.radio div {
+text-align:center
+}
+div.smart_good span,div.smart span {
+font-size:90%;
+padding-left:1rem
+}
+div.smart,div.smart_good {
+height:.625rem;
+background-image:url(/assets/images/img_dsl_smart_hint.gif);
+background-repeat:no-repeat;
+background-position:50%;
+margin:.1875rem
+}
+div.smart_good {
+background-image:url(/assets/images/img_dsl_smart_hint_good.gif)
+}
+div.smart_marker {
+background-image:url(/assets/images/img_dsl_smart_marker.gif),url(/assets/images/img_dsl_smart_marker.gif),url(/assets/images/img_dsl_smart_marker.gif);
+background-repeat:no-repeat;
+background-position:0,50%,100%;
+background-size:.85rem;
+width:50rem;
+margin-left:.35rem
+}
+.smart_marker .range {
+background-color:transparent;
+display:inline-block;
+height:.3125rem;
+padding:0;
+width:100%;
+font-size:0;
+margin:0 .35rem .145rem
+}
+td.emptyline {
+width:4.4rem
+}
+td.legend,tr.legend div {
+font-size:90%
+}
+td div.legend {
+display:-webkit-box;
+display:-ms-flexbox;
+display:flex;
+text-align:center;
+-webkit-box-pack:center;
+-ms-flex-pack:center;
+justify-content:center
+}
+td.line div {
+height:1px;
+width:4.4rem;
+color:#000;
+background-color:#000;
+margin:0;
+padding:0
+}
+.botton_right {
+float:right;
+margin:0 0 0 .625rem
+}
+.normal_p {
+clear:both;
+margin:1.25rem 0 0
+}
+#uiSNRSetTable td.right div {
+text-align:right
+}
+#uiSNRSetTable td div span.wrap {
+display:inline-block;
+white-space:normal;
+max-width:50%
+}
+#uiSNRSetTable td.title {
+width:16rem
+}
+.mainContent button:not(.icon):first-child {
+margin:.15rem 0
+}
+.mainContent .handling button:not(.icon):first-child {
+margin:.15rem 1rem 0
+}
+@media (max-width:40.625em) {
+#uiSNRSetTable tr {
+display:block
+}
+#uiSNRSetTable td.left div,#uiSNRSetTable td.right div {
+width:11.875rem
+}
+table.SNRSetTable td.radio {
+width:1.25rem
+}
+#uiSNRSetTable td.title {
+float:left;
+width:auto;
+min-width:.25rem
+}
+.smart_marker.left,.smart_marker.right {
+margin:0
+}
+div.smart_marker {
+background-image:url(/assets/icons/ic_triangle_left_gray.svg),url(/assets/icons/ic_triangle_right_gray.svg);
+width:23.75rem;
+margin:0;
+background-size:.75rem
+}
+.smart_marker .range {
+width:23rem;
+background-color:#adadac
+}
+.smart_marker.left .range {
+margin-left:.25rem
+}
+.smart_marker.right .range {
+margin-right:.25rem
+}
+
+}
+@media (max-width:28.125em) {
+#uiSNRSetTable {
+margin-left:0
+}
+td.emptyline,td.line div {
+width:2.1875rem
+}
+#uiSNRSetTable td.left div,#uiSNRSetTable td.right div {
+width:7.5rem
+}
+div.smart_marker {
+width:15rem
+}
+.smart_marker .range {
+width:14rem
+}
+
+}
