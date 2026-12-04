@@ -1,0 +1,14 @@
+
+import WebComponent,{registerComponent}from"../WebComponent.js";import FosIcon from"../FosIcon/FosIcon.js";import"../PrimaryButton/PrimaryButton.js";import"../SecondaryButton/SecondaryButton.js";import"../TertiaryButton/TertiaryButton.js";import{h,importStyle}from"../../utils/dom.js";const style=importStyle("./overflow-menu.css",import.meta.url);export default class OverflowMenu extends WebComponent{static get properties(){return{id:{type:String,default:()=>"OverflowMenu"},icon:{type:String,default:"dots_vertical",update(value){if(this.$refs.icon?.firstElementChild){this.$refs.icon.firstElementChild.name=value;}}},buttonType:{type:String,default:"secondary-button",update(value){if(this.$refs.overflowButton?.is){this.$refs.overflowButton.is=value;}}},list:{type:Array,required:true,attribute:false,update(){this.$refs.overflowContainer?.firstChild?.replaceWith(this._renderOverflowMenu());}}};}
+get styles(){return[style];}
+render(){return[this._renderButton(),this._renderOverflowMenu()];}
+_renderButtonIcon(){return h(FosIcon,{name:this.icon,size:"xl"});}
+_renderButton(){return(this.$refs.overflowButton=h("button",{type:"button",id:this.id+"Button",class:["overflow-menu__button","icon"],is:this.buttonType,onClick:()=>{this._toggleMenu()}},this._renderButtonIcon()));}
+_renderOverflowMenu(){return(this.$refs.overflowContainer=h("div",{class:["overflow-menu","overflow-menu--hidden"]},this._renderList()));}
+_renderList(){return h("ul",{},this.list);}
+_toggleMenu(){if(this.$refs.overflowContainer.classList.contains("overflow-menu--hidden")){this._hideMenu();this.$refs.overflowContainer.classList.remove("overflow-menu--hidden");this._positionMenu();this._initHideMenu();}else{this._hideMenu();}}
+_hideMenu(evt){function hideAllMenus(){const menus=document.getElementsByClassName("overflow-menu");for(const menu of menus){menu.classList.add("overflow-menu--hidden");}}
+if(evt===undefined){hideAllMenus();}else{const isOverflowButton=evt.target?.matches(".overflow-menu__button");const parentIsOverflowButton=evt.target?.parentElement?.matches(".overflow-menu__button");if(!(isOverflowButton||parentIsOverflowButton)){hideAllMenus();}}}
+_positionMenu(){const overflowRect=this.$refs.overflowContainer.getBoundingClientRect();if(overflowRect.bottom>window.innerHeight){const overflowButtonHeight=this.$refs.overflowButton.getBoundingClientRect().height;this.$refs.overflowContainer.style.marginTop=(-1*(overflowRect.height+overflowButtonHeight))+"px";}}
+_initHideMenu(){window.addEventListener("click",this._hideMenu,{once:true,capture:true});}}
+registerComponent("overflow-menu",OverflowMenu);

@@ -1,0 +1,34 @@
+
+import TextInput from"../TextInput/TextInput.js";import{assign,nextTick}from"../../utils/general.js";import{h,importStyle}from"../../utils/dom.js";const style=importStyle("./separated-input.css",import.meta.url);export default class SeparatedInput extends TextInput{static get properties(){return{name:{type:String,update(val){if(val){this.$refs.input?.setAttribute("name",val);this.$refs.inputs?.forEach((input,i)=>input.setAttribute("name",val+i));}else{this.$refs.input?.removeAttribute("name");this.$refs.inputs?.forEach((input)=>input.removeAttribute("name"));}}},autocomplete:{type:String,default:"on",update(val){if(val){this.$refs.inputs?.forEach(input=>input.setAttribute("autocomplete",val));}else{this.$refs.inputs?.forEach(input=>input.removeAttribute("autocomplete"));}}},value:{get(){return this._formatValue(this.$props.value);},set(val){const value=this._parseValue(val);if(this.$refs.inputs){this.$refs.inputs.forEach((input,i)=>{input.value=value[i];});}}},fixedValue:{type:String,update(val){const fixedParts=val?this._splitValue(val):[];this.$refs.inputs?.forEach((input,idx)=>{const value=fixedParts[idx];if(value){input.value=value;}
+input.disabled=this.disabled||!!value;});}},disabled:{type:Boolean,update(val){const fixedParts=this.fixedValue?this._splitValue(this.fixedValue):[];this.$refs.inputs?.forEach((input,idx)=>{input.disabled=val||!!fixedParts[idx];});this.classList.toggle("text-input--disabled",!!val);this._updateClearControl();if(val){this._setError(false);}else{this.validate();}}},readonly:{type:Boolean,update(val){this.$refs.inputs?.forEach(input=>(input.readonly=val));this.classList.toggle("text-input--readonly",!!val);this._updateClearControl();if(val){this._setError(false);}else{this.validate();}}},placeholder:{type:String,update(val){if(val){const value=this._splitValue(val);this.$refs.inputs?.forEach((input,i)=>input.setAttribute("placeholder",value[i]||""));}else{this.$refs.inputs?.forEach(input=>input.removeAttribute("placeholder"));}}},noWatch:{type:Boolean,update(value){this.$refs.inputs?.forEach(input=>input.classList.toggle("no-watch",!!value));}}};}
+get styles(){return[style];}
+get separator(){return"";}
+init(){super.init();this.skipBlur=false;this.$props.value=this._parseValue(this.$props.value);}
+focus(){if(!this.isFocused){this.$refs.inputs[0].focus();}}
+_inputOptions(){return[];}
+_isSupportedChar(){return true;}
+_splitValue(val){return val?.split(this.separator)||[];}
+_joinValue(val){if(!val){return"";}
+return val.join(this.separator);}
+_parseValue(val){return this._splitValue(val);}
+_formatValue(values){return this._joinValue(values);}
+_formatInputValue(input){return input.value;}
+_renderInputWrapper(){const value=this.$props.value;const placeholder=this._splitValue(this.placeholder);const fixedParts=this.fixedValue?this._splitValue(this.fixedValue):[];this.$refs.inputs=this._inputOptions().map((opt,i)=>{let val;if(fixedParts[i]){val=fixedParts[i];opt.disabled=true;}else{val=value[i];}
+return this._renderInputPart(val,placeholder[i],opt,i);});return(this.$refs.inputWrapper=h("div",{class:"text-input__wrapper",onClick:()=>this.focus()},this.$refs.inputs.reduce((inputs,input,idx)=>{if(idx>0){inputs.push(h("span",{class:"text-input__separator"},this.separator));}
+inputs.push(input);return inputs;},[])));}
+_renderInput(){return[this._renderInputWrapper(),(this.$refs.input=h("input",{type:"hidden",name:this.name,value:this.value}))];}
+_renderInputPart(value,placeholder,opt,idx){const options=assign(this._createInputOptions(),{id:`${this.id}Input${idx}`,value,placeholder,name:`${this.name}${idx}`,onKeydown:this._onKeyDown.bind(this),onBeforeinput:this._onBeforeInput.bind(this),onPaste:this._onPaste.bind(this)},opt);return h("input",options);}
+_setValue(){this.$props.value=this.$refs.inputs.map(this._formatInputValue.bind(this));this.$refs.input.value=this.value;}
+_onFocus(evt){super._onFocus(evt);evt.currentTarget.select();}
+_onBlur(evt){if(!this.skipBlur){super._onBlur(evt);}else{this.skipBlur=false;}
+evt.currentTarget.value=this._formatInputValue(evt.currentTarget);}
+_onChange(evt){this._setValue();super._onChange(evt);}
+_onInput(evt){this._setValue();super._onInput(evt);const input=evt.currentTarget;if(evt.inputType==="deleteContentBackward"){if(input.value.length===0||(input.selectionStart===0&&input.selectionEnd===0)){this._focusPrevInput(input);}}else if(input.value.length===input.maxLength){this._focusNextInput(input,true);}}
+_onBeforeInput(evt){const input=evt.currentTarget;if(evt.inputType==="insertText"){if(input.value.length===input.maxLength&&input.selectionStart===input.value.length){this._focusNextInput(input,false,true);}}}
+_onKeyDown(evt){if(evt.key!=="Unidentified"){const input=evt.currentTarget;if(evt.key==="ArrowRight"){if(input.selectionStart===input.value.length){this._focusNextInput(input);}}else if(evt.key==="ArrowLeft"){if(input.selectionStart===0&&input.selectionEnd===0){this._focusPrevInput(input);}}else if(evt.key==="ArrowUp"){this._focusStart();}else if(evt.key==="ArrowDown"){this._focusEnd();}else if(evt.key==="Backspace"){if(input.value.length===0||(input.selectionStart===0&&input.selectionEnd===0)){evt.preventDefault();this._focusPrevInput(input);}}}}
+_computePastedValue(pasteValue,pasteInput){const inputs=this.$refs.inputs;let idx=this.$refs.inputs.indexOf(pasteInput);let value=pasteValue.replaceAll(this.separator,"");let input=pasteInput;while(input&&value!==""){const end=input.maxLength;input.value=value.slice(0,end);value=value.slice(end);input=inputs[++idx];}}
+_onPaste(evt){evt.preventDefault();const paste=(evt.clipboardData||window.clipboardData).getData("text");if(paste){this._computePastedValue(paste,evt.currentTarget);this._setValue();this.dispatchEvent(new Event("input"));}}
+_focusStart(){const firstInput=this.$refs.inputs[0];firstInput.focus();nextTick(()=>firstInput.setSelectionRange(0,0));}
+_focusEnd(){const lastInput=this.$refs.inputs[this.$refs.inputs.length-1];lastInput.focus();nextTick(()=>lastInput.setSelectionRange(lastInput.value.length,lastInput.value.length));}
+_focusNextInput(input,selectAll,noSelect){const inputs=this.$refs.inputs;const next=inputs.indexOf(input)+1;if(next<inputs.length){const nextInput=inputs[next];this.skipBlur=true;nextInput.focus();if(!noSelect){nextTick(()=>selectAll?nextInput.select():nextInput.setSelectionRange(0,0));}}}
+_focusPrevInput(input,selectAll){const inputs=this.$refs.inputs;const prev=inputs.indexOf(input)-1;if(prev>=0){const prevInput=inputs[prev];this.skipBlur=true;prevInput.focus();nextTick(()=>selectAll?prevInput.select():prevInput.setSelectionRange(prevInput.value.length,prevInput.value.length));}}}

@@ -1,0 +1,4 @@
+.ringBlockContent #uiTimeArea[data-v-0ba17807]{display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:horizontal;-webkit-box-direction:normal;-ms-flex-direction:row;flex-direction:row;-ms-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-pack:start;-ms-flex-pack:start;justify-content:flex-start}
+.languageContent .v-input[data-v-6ba2f38a]{max-width:18.75rem}@media(max-width: 47.5em){.languageContent[data-v-6ba2f38a] .v-input{max-width:100%}.languageContent[data-v-6ba2f38a] .v-input .v-input__control{-webkit-box-flex:1;-ms-flex-positive:1;flex-grow:1}}#uiLanguageContent.disabled[data-v-6ba2f38a]{opacity:.5}
+.countryContent .v-input[data-v-21f0a7aa]{max-width:18.75rem}@media(max-width: 47.5em){.countryContent[data-v-21f0a7aa] .v-input{max-width:100%}.countryContent[data-v-21f0a7aa] .v-input .v-input__control{-webkit-box-flex:1;-ms-flex-positive:1;flex-grow:1}}#uiCountryContent.disabled[data-v-21f0a7aa]{opacity:.5}
+.disabled[data-v-45429882]{opacity:.5}
