@@ -1,0 +1,610 @@
+maximus@maximuslinux:~/freetz-ng$ MOD=make/pkgs/mod/files/root     
+
+echo "===== CUMA SKIN ====="
+sed -n '1,260p' "$MOD/usr/share/skin/cuma/skin.sh"
+
+echo "===== CUMA CSS ====="
+cat "$MOD/usr/share/style/cuma/base.css"
+
+echo "===== COMMON CSS ====="
+cat "$MOD/usr/share/style/common.css"
+
+echo "===== PHOENIX SKIN ====="
+sed -n '1,220p' "$MOD/usr/share/skin/phoenix/skin.sh"
+
+echo "===== WEBIF SKIN CONFIG ====="
+sed -n '1,240p' "$MOD/usr/lib/cgi-bin/mod/conf.webcfg/10-webcfg.sh"
+===== CUMA SKIN =====
+skin_head() {
+        local title=$1 id=$2
+        local hname="$(hostname -s|html)"
+        [ "$hname" != "fritz" ] && hname="&#64;${hname}&nbsp;" || hname=""
+        cat << EOF
+<meta name="color-scheme" content="dark">
+<meta name="darkreader-lock">
+<title>Freetz-NG&nbsp;${hname}&ndash; $title</title>
+<link rel="stylesheet" type="text/css" href="/style/cuma/base.css">
+<link rel="stylesheet" type="text/css" href="/style/colorscheme.css">
+EOF
+        _cgi_print_extra_styles
+
+        # The width of the whole cgi: There are 40px border (left+right)
+        # and 225px for the menu area.
+        let _cgi_total_width=_cgi_width+40+225
+
+        # If there is no menu, we make the space available to the content.
+        [ -z "$id" ] && let _cgi_width+=225
+}
+
+skin_body_begin() {
+        local title=$1 id=$2
+        local help=""
+        if [ -n "$_CGI_HELP" ]; then
+                help="&nbsp;<span class='help'>(<a href='$(html "$_CGI_HELP")' target='_blank'>$(lang de:"Hilfe" en:"Help")</a>)</span>"
+        fi
+        local hname="$(hostname -s|html)"
+        [ "$hname" != "fritz" ] && hname="&#64;<a href="/cgi-bin/avm" target="_blank">${hname}</a>&nbsp;" || hname=""
+        local ver pkg="$(echo $id | sed -rn 's/^conf:(.*):_index$/\1/p')"
+        [              -n "$pkg" ] && ver="$(cut /etc/packages.lst -d ' ' -f 3,4 | sed -n "s/^${pkg//_/.} / /p")"
+        [ -z "$ver" -a -n "$pkg" ] && ver="$(cut /etc/packages.lst -d ' ' -f 2,4 | sed -n "s/^${pkg//_/.} / /p")"
+        [ -n "$ver" ] && title="$title $ver"
+        cat << EOF
+<table id="edge" border="0" cellspacing="0" cellpadding="0" width="$_cgi_total_width">
+<colgroup><col width="20"><col width="*"><col width="20"></colgroup>
+<tr>
+<td id="edge-top-left"></td>
+<td id="edge-top">
+<div class="version">$(html < /etc/.freetz-version)</div>
+<div class="titlebar"><a href="https://freetz-ng.github.io" target="_blank" class="logo">Freetz-NG</a>&nbsp;${hname}<a href="/cgi-bin/about.cgi" target="_blank">&ndash;</a>&nbsp;<span class="title">$title</span>$help</div>
+</td>
+<td id="edge-top-right"></td>
+</tr>
+<tr>
+<td id="edge-left"></td>
+<td id="container">
+EOF
+        [ -n "$id" ] && _cgi_print_menu "$id"
+        echo "<div id='content'>"
+}
+
+skin_body_end() {
+        cat << EOF
+</div>
+</td>
+<td id="edge-right"></td>
+</tr>
+<tr>
+<td id="edge-bottom-left"></td>
+<td id="edge-bottom"></td>
+<td id="edge-bottom-right"></td>
+</tr>
+</table>
+<div id="footer">
+<span class="datetime" title="$(lang de:"Systemzeit des Routers" en:"Router's system time")">$(date +"$(lang de:"%d.%m.%Y" en:"%m/%d/%Y") %H:%M")</span>&nbsp;&ndash;
+<span class="uptime" title="Uptime">$(uptime | sed -r 's/.*(up.*), *load.*/\1/')</span>&nbsp;&ndash;
+<span class="opt">$([ "$isauth" = 1 ] && _cgi_print_session_timeout || echo "$(lang de:"optimiert f&uuml;r" en:"optimized for") Mozilla Firefox")</span>
+</div>
+EOF
+}
+
+skin_sec_begin() {
+        # A fieldset adds a padding of 10px to the left and right, which is
+        # space the content cannot utilize. By altering _cgi_width, we somehow
+        # violate the rule "cgi application can use _cgi_width pixels just as
+        # requested in 'cgi --width=1234'", but sec_begin is optional! If the
+        # app really needs 1234px, then it should not use sec_begin() or it
+        # will live with the fact that we take away some pixels.
+        cgi_width_alter -20
+        cat << EOF
+<fieldset>
+<legend>$1</legend>
+EOF
+}
+
+skin_sec_end() {
+        cgi_width_alter 20
+        cat << EOF
+</fieldset>
+EOF
+}
+===== CUMA CSS =====
+@import url(../common.css);
+
+a {
+        text-decoration: none;
+}
+a:link, a:visited {
+        color: #303030;
+}
+a:hover {
+        color: #505050;
+        text-decoration: underline;
+}
+body {
+        margin: 20px 0px;
+}
+body, div, td {
+        color: black;
+        font: 14px sans-serif;
+}
+p, ul, ol {
+        margin-top: 10px;
+        margin-bottom: 15px;
+        padding: 0px;
+}
+ul, ol {
+        margin-left: 20px;
+}
+form {
+        margin-top: 10px;
+        margin-bottom: 0px;
+        padding: 0px;
+}
+h1, legend {
+        margin-top: 5px;
+        color: black;
+        font: bold 14px sans-serif;
+}
+h2 {
+        margin-top: 10px;
+        margin-bottom: 7px;
+        padding: 0px;
+        color: black;
+        font: italic 14px sans-serif;
+}
+pre {
+        font-size: 14px;
+        border: 2px dotted #bbbbbb;
+        padding: 10px;
+}
+pre.plain {
+        font-size: 8pt;
+        border: none;
+        padding: 0px;
+}
+
+pre.log.unlimited {
+        max-height: none;
+}
+pre.log.full {
+        min-height: 550px;
+        max-height: 550px;
+}
+fieldset {
+        margin: 10px 0px;
+        padding: 10px;
+}
+small {
+        font-size: 8pt;
+}
+input {
+        padding: 2px;
+}
+form.btn {
+        margin: 0px;
+}
+div.btn {
+        float: left;
+        margin-top: 10px;
+        padding-right: 3px;
+}
+div.section {
+        clear: left;
+}
+.menu {
+        display: block;
+        width: 190px;
+        background-color: #ffffff;
+        float: right;
+        border: 2px dotted #bbbbbb;
+        margin: 10px 0px 10px 20px;
+        padding: 2px;
+        padding-top: 0px;
+}
+.menu ul, .menu li {
+        margin: 0;
+        padding: 0;
+}
+.menu li {
+        display: block;
+        font: bold 12px sans-serif;
+        margin-top: 2px;
+        padding: 0px;
+}
+.menu li li {
+        font-weight: normal;
+        margin: 0;
+}
+
+.menu a {
+        display: block;
+        padding: 1px 5px;
+}
+.menu ul a {
+        padding-left: 35px;
+        text-indent: -15px;
+}
+.menu a:link, .menu a:visited, .menu a:hover {
+        color: black;
+}
+.menu .active {
+        background-color: #bae3ff;
+}
+.menu.new ul {
+        display: none;
+}
+.menu.new > li.open ul {
+        display: block;
+}
+
+div.titlebar {
+        margin-left: 5px;
+}
+div.titlebar, div.titlebar a {
+        color: white;
+        font: bold 18px Verdana, sans-serif;
+}
+span.title {
+        font-style: italic;
+}
+span.help a, span.help {
+        font-style: italic;
+}
+div.version {
+        color: #bae3ff;
+        font: italic bold 12px Verdana, sans-serif;
+        margin-right: 5px;
+        float: right;
+}
+#footer {
+        color: gray;
+        font: normal 10px Verdana, sans-serif;
+        text-align: center;
+        margin-top: 5px;
+}
+div.su a {
+        padding-left: 20px;
+        padding-right: 5px;
+}
+
+#edge {
+        table-layout: fixed;
+        margin-left: auto;
+        margin-right: auto;
+        border-spacing: 0;
+}
+#edge td {
+        padding: 0;
+        margin: 0;
+}
+#edge-left {
+        background: url(/images/cuma/edge_l.png) repeat-y left;
+}
+#edge-top {
+        background: url(/images/cuma/edge_t.png) repeat-x top;
+}
+#edge-right {
+        background: url(/images/cuma/edge_r.png) repeat-y right;
+}
+#edge-bottom {
+        background: url(/images/cuma/edge_b.png) repeat-x bottom;
+}
+#edge-top-left {
+        background: url(/images/cuma/edge_lt.png) top left;
+}
+#edge-top-right {
+        background: url(/images/cuma/edge_rt.png) top right;
+}
+#edge-bottom-left {
+        background: url(/images/cuma/edge_lb.png) bottom left;
+}
+#edge-bottom-right {
+        background: url(/images/cuma/edge_rb.png) bottom right;
+}
+#edge-top-left, #edge-top-right {
+        width: 20px;
+        height: 40px;
+        background-repeat: no-repeat;
+}
+#edge-bottom-left, #edge-bottom-right {
+        width: 20px;
+        height: 20px;
+        background-repeat: no-repeat;
+}
+#container {
+        padding: 10px;
+}
+.menu + #content {
+        margin-right: 225px;
+}
+.textwrapper {
+        margin-right: 8px;
+}
+.textwrapper textarea {
+        width: 100%;
+}
+
+
+.btn-colored_enabled {
+        color:#000000;
+}
+.btn-colored_disabled {
+        color:#777777;
+}
+
+
+.menu .active {
+        background-color: #000000;
+}
+body, .menu, textarea, input, select {
+        background-color: #333333;
+}
+
+body, .menu, textarea, input, select,   a, body, div, td ,h1, h2, legend,   .menu a:link, .menu a:visited, .menu a:hover {
+        color: #BBBBBB;
+}
+a:link, a:hover, a:active, a:visited {
+        color: #999999;
+}
+
+.daemons tr.stopped .status {
+        color: #BF0000;
+}
+
+table.bar.rw .part0, table.bar.br .part0  { color: #123456; }
+table.bar.br .part2     { color: #123456; }
+table.bar.ro .part0     { color: #123456; }
+
+===== COMMON CSS =====
+pre {
+        overflow: auto;
+}
+pre.log {
+        min-height: 250px;
+        max-height: 650px;
+}
+pre.log.small {
+        min-height: 1em;
+        max-height: 650px;
+}
+.failure {
+        color: #ff0000;
+}
+.success {
+        color: #00c000;
+}
+.foreign {
+        color: #0090ff;
+}
+.disabled {
+        color: #ff9933;
+}
+.error {
+        color: #ff0000;
+        font-weight: bold;
+}
+.warning {
+        color: #ff0000;
+}
+.info {
+        font-style: italic;
+}
+table.bar, table.bar td {
+        border: 0px;
+        padding: 0px;
+        margin: 0px;
+}
+table.bar {
+        width: 100%;
+        table-layout: fixed;
+        margin: 3px 0px;
+        border-spacing: 0px;
+}
+table.bar td {
+        text-align: center;
+        font-size: 8pt;
+        padding: 2px;
+        overflow: hidden;
+}
+table {
+        empty-cells: show;
+        border-spacing: 2px;
+}
+td {
+        border-style: none;
+        padding: 0;
+}
+
+dl.info {
+        display: block;
+        font-style: normal;
+        margin: 0;
+        margin-top: 6px;
+}
+dl.info dl {
+        display: block;
+        margin: 0;
+}
+dl.info dt {
+        font-weight: bold;
+        display: inline;
+        margin: 0;
+        margin-right: 0.25em;
+}
+dl.info dt:after {
+        content: ":";
+}
+dl.info dd {
+        font-weight: normal;
+        display: inline;
+        margin: 0;
+        margin-right: 1em;
+}
+===== PHOENIX SKIN =====
+skin_head() {
+        local title=$1 id=$2
+        local hname="$(hostname -s|html)"
+        [ "$hname" != "fritz" ] && hname="&nbsp;&#64;${hname}" || hname=""
+        cat << EOF
+<title>$title&nbsp;&ndash; Freetz-NG${hname}</title>
+<link rel="stylesheet" type="text/css" href="/style/phoenix/base.css">
+<link rel="stylesheet" type="text/css" href="/style/colorscheme.css">
+EOF
+        _cgi_print_extra_styles
+
+        # There is padding in #container (2x30px), so make #world 60px bigger
+        # than _cgi_width, so the application can use _cgi_width pixels (as
+        # requested by the cgi via 'cgi --width=1234' or defined by the user)
+        let _world_width=_cgi_width+60
+        cat << EOF
+<style type="text/css">
+<!--
+#world {
+    max-width: ${_world_width}px;
+}
+-->
+</style>
+EOF
+}
+
+skin_body_begin() {
+        local title=$1 id=$2
+        cat << EOF
+<div id="world">
+<div id="header">
+<h1><a href="https://freetz-ng.github.io" target="_blank" class="logo">Freetz-NG</a>&nbsp;<a id="about" href="/cgi-bin/about.cgi" target="_blank">&ndash;</a>&nbsp;<span class="title">$title</span></h1>
+EOF
+if [ -n "$_CGI_HELP" ]; then
+        echo "<a class='help' href='$(html "$_CGI_HELP")'>$(lang de:"Hilfe" en:"Help")</a>"
+fi
+        cat << EOF
+</div>
+<div id="container">
+EOF
+
+        _cgi_print_menu "$id"
+        _cgi_print_submenu "$id"
+
+        echo "<div id='content'>"
+}
+
+skin_body_end() {
+        cat << EOF
+</div>
+</div>
+<div id="footer">
+<span class="datetime" title="$(lang de:"Systemzeit des Routers" en:"Router's system time")">$(date +'$(lang de:"%d.%m.%Y" en:"%m/%d/%Y") %H:%M')</span>&nbsp;&ndash;
+<span class="uptime" title="Uptime">$(uptime | sed -r 's/.*(up.*), *load.*/\1/')</span>
+$([ "$isauth" = 1 ] && echo "&nbsp;&ndash; <span class=\"opt\">$(_cgi_print_session_timeout)</span>")
+<span class="version">$(html < /etc/.freetz-version)</span>
+</div>
+</div>
+EOF
+}
+
+skin_sec_begin() {
+        echo "<h1>$1</h1>"
+}
+
+skin_sec_end() {
+        :
+}
+===== WEBIF SKIN CONFIG =====
+[ -r /etc/options.cfg ] && . /etc/options.cfg
+
+skins="$(ls /usr/share/skin)"
+for skin in $skins; do
+        check "$MOD_SKIN" $skin:${skin}
+done
+
+
+sec_begin "$(lang de:"Weboberfl&auml;che" en:"Web interface")"
+
+cgi_print_radiogroup_service_starttype \
+        "httpd" "$MOD_HTTPD" "$(lang de:"Starttyp der Weboberfl&auml;che" en:"Web interface start type")" "" 1
+
+cgi_print_textline_p "httpd_port" "$MOD_HTTPD_PORT" 5 "$(lang de:"Port" en:"Port"): "
+
+if [ "$MOD_HTTPD_NEWLOGIN" != yes ]; then
+        cgi_print_textline "httpd_user" "$MOD_HTTPD_USER" 15 "$(lang de:"Benutzername" en:"Username"): "
+        echo "<p>$(lang de:"Passwort" en:"Password"): <input type='button' value='$(lang de:"&auml;ndern" en:"change")' onclick='window.open(\"/cgi-bin/passwd.cgi\",\"_self\")'></p>"
+else
+        echo "<p>$(lang de:"Passwort" en:"Password"): <input type='button' value='$(lang de:"&auml;ndern" en:"change")' onclick='window.open(\"/cgi-bin/pwchange.cgi\",\"_self\")'></p>"
+fi
+
+sec_end
+sec_begin "$(lang de:"Authentifizierung" en:"Authentification")"
+
+cgi_print_checkbox "httpd_newlogin" "$MOD_HTTPD_NEWLOGIN" "$(lang de:"Neue Loginversion mit Session-ID" en:"New login with session id")"
+if [ "$MOD_HTTPD_NEWLOGIN" == yes ]; then
+echo "<p>"
+cgi_print_textline "httpd_timeout" "$MOD_HTTPD_TIMEOUT" 4 "$(lang de:"Abmeldung bei Inaktivit&auml;t:" en:"Logout on inactivity:") " " $(lang de:"Minuten (0 = kein Timeout)" en:"minutes (0 = no timeout)")"
+echo "</p>"
+fi
+
+sec_end
+sec_begin "$(lang de:"Erweiterte Einstellungen" en:"Advanced settings")"
+
+cat << EOF
+<p>
+$(lang de:"Eingeh&auml;ngte Partitionen auf" en:"Mounted partitions on"):
+EOF
+
+cgi_print_checkbox "mounted_sub" "$MOD_MOUNTED_SUB" "$(lang de:"Untermen&uuml;" en:"Submenu")"
+cgi_print_checkbox "mounted_main" "$MOD_MOUNTED_MAIN" "$(lang de:"Hauptseite" en:"Mainpage")"
+cgi_print_checkbox "mounted_umount" "$MOD_MOUNTED_UMOUNT" "$(lang de:"mit Kn&ouml;pfen" en:"with buttons")"
+
+cat << EOF
+</p>
+<p>
+$(lang de:"Zus&auml;tzliche Partitionen" en:"Additional partitions"):
+EOF
+
+cgi_print_checkbox "mounted_tffs" "$MOD_MOUNTED_TFFS" "$(lang de:"TFFS" en:"TFFS")"
+[ -d "/nvram" ] && \
+  cgi_print_checkbox "mounted_nvram" "$MOD_MOUNTED_NVRAM" "$(lang de:"NVRAM" en:"NVRAM")"
+df /var/flash/ 2>/dev/null | grep -q ' /var/flash$' && \
+  cgi_print_checkbox "mounted_conf" "$MOD_MOUNTED_CONF" "$(lang de:"Konfiguration" en:"Configuartion")"
+cgi_print_checkbox "mounted_temp" "$MOD_MOUNTED_TEMP" "$(lang de:"Tempor&auml;r" en:"Temporary")"
+
+cat << EOF
+</p>
+EOF
+if [ -r "/usr/lib/cgi-bin/mod/avm_info.cgi" -o -r "/usr/lib/cgi-bin/mod/flash_info.cgi" -o -r "/usr/lib/cgi-bin/mod/info.cgi" ]; then
+        echo "<p> $(lang de:"Zus&auml;tzliche Status-Seiten" en:"Additional status pages"):"
+
+        if [ -r "/usr/lib/cgi-bin/mod/avm_info.cgi" ]; then
+                cgi_print_checkbox "show_box_info" "$MOD_SHOW_BOX_INFO" "$(lang de:"AVM-Info" en:"AVM info")"
+        fi
+        if [ -r "/usr/lib/cgi-bin/mod/flash_info.cgi" ]; then
+                cgi_print_checkbox "show_flash_info" "$MOD_SHOW_FLASH_INFO" "$(lang de:"Flashspeicher" en:"Flash storage")"
+        fi
+        if [ -r "/usr/lib/cgi-bin/mod/info.cgi" ]; then
+                cgi_print_checkbox "show_freetz_info" "$MOD_SHOW_FREETZ_INFO" "$(lang de:"Mod-Info" en:"Mod info")"
+        fi
+
+        echo "</p>"
+fi
+
+[ "$FREETZ_LANG_XX" == "y" ] && cgi_print_radiogroup \
+  "lang" "$MOD_LANG" "" "$(lang de:"Sprachauswahl" en:"Language selection"):" \
+  "de::deutsch" \
+  "en::english"
+
+cat << EOF
+<p>$(lang de:"Skinauswahl" en:"Skin selection"):
+EOF
+for skin in $skins; do
+        skin_nice_name="$(echo -n "${skin:0:1}" | tr '[:lower:]' '[:upper:]')${skin:1}"
+        echo "<input id=\""$skin"\" type=\"radio\" name=\"skin\" value=\""$skin"\" "$(eval echo \$${skin}_chk)"><label for=\""$skin"\"> "$skin_nice_name"</label>"
+done
+echo '</p>'
+
+cgi_print_textline_p "cgi_width" "$MOD_CGI_WIDTH" 4 "$(lang de:"Breite des Hauptinhalts" en:"Width of the main content area"):"
+cgi_print_checkbox_p "show_memory_usage" "$MOD_SHOW_MEMORY_USAGE" "$(lang de:"Zeige Speicherverbrauch" en:"Show memory usage")"
+[ ! -x /usr/bin/bootmanager ] && [ "$FREETZ_AVM_PROP_INNER_FILESYSTEM_TYPE_CPIO" != "y" ] && [ -e /usr/mww/cgi-bin/system_lfs.cgi ] && \
+  cgi_print_checkbox_p "update_lfs" "$MOD_UPDATE_LFS" "$(lang de:"Ermittle inaktive Firmwareversion beim Booten" en:"Identify inactive firmware version at boot")"
+
+sec_end
+
+maximus@maximuslinux:~/freetz-ng$ 
